@@ -283,14 +283,6 @@ button { color: inherit; }
 .modules-section>.module-card .module-copy strong{color:#fff;font-size:clamp(.69rem,3vw,1.03rem);letter-spacing:0;line-height:1.12;text-transform:none;text-shadow:0 1px 2px #000}
 .modules-section>.module-card .module-copy small{color:#f1f5fc;font-size:clamp(.57rem,2.3vw,.76rem);line-height:1.15}
 .modules-section>.module-card .arrow{color:white;font-size:1.2rem;flex:none}
-.modules-section>.accent-blue{--photo:url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=640&q=75&fit=crop')}
-.modules-section>.accent-navy{--photo:url('https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=640&q=75&fit=crop')}
-.modules-section>.accent-green{--photo:url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=640&q=75&fit=crop')}
-.modules-section>.accent-purple{--photo:url('https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=640&q=75&fit=crop')}
-.modules-section>.accent-orange{--photo:url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=640&q=75&fit=crop')}
-.modules-section>.accent-infospe{--photo:linear-gradient(145deg,#f5f9ff,#a6c8e3)}
-.modules-section>.accent-infospe .module-logo{display:flex;position:absolute;left:8%;right:8%;top:5%;height:49%;width:auto;background:#ffffffec;border-radius:8px;padding:3px}
-.modules-section>.accent-infospe .module-logo img{width:100%;height:100%;object-fit:contain}
 .app-footer{padding:6px 10px 10px;gap:5px;justify-content:space-between;flex-wrap:wrap;align-items:center}
 .app-footer .cpc-cca,.app-footer .version,.app-footer .powered-by{font-size:.51rem!important;margin:0!important;padding:0!important;color:#758399}
 .app-footer .powered-by{gap:3px}.app-footer .powered-by img{width:37px}
@@ -312,3 +304,17 @@ body.tv-fs .bottom-nav{visibility:hidden}
 [data-cpc-theme="dark"] .identity-card .cpi-profile{color:#ffaf70}
 @media(min-width:600px){.home-cpc{padding:16px 14px;--home-gap:14px}.modules-section>.module-card{padding:15px}.home-cpc .tv-bar{height:44px}.home-cpc .tv-toolbar-button{min-width:44px;height:44px}.home-cpc .identity-card{gap:7px}.home-cpc .identity-avatar{width:64px;height:64px}}
 @media(prefers-reduced-motion:reduce){.home-cpc .tv-install-btn{animation:none}}
+
+/* v0.5.44 — exact approved mockup image crops; local sprite, no external photos */
+.modules-section>.module-card::before{background-image:url('assets/cpc-tarjetas-autorizadas.webp');background-size:200% 300%;background-position:var(--photo-position);background-repeat:no-repeat;inset:0 0 29%;border-radius:inherit}
+.modules-section>.module-card::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent 25%,#05244900 39%,#052449a6 65%,#052449 92%)}
+.modules-section>.accent-blue{--photo-position:0% 0%}
+.modules-section>.accent-navy{--photo-position:100% 0%}
+.modules-section>.accent-green{--photo-position:0% 50%}
+.modules-section>.accent-purple{--photo-position:100% 50%}
+.modules-section>.accent-infospe{--photo-position:0% 100%}
+.modules-section>.accent-orange{--photo-position:100% 100%}
+.modules-section>.accent-infospe .module-logo{display:none}
+.home-cpc .identity-name-row{display:flex;align-items:center;gap:5px;min-width:0}
+.home-cpc .identity-name-row .identity-name{min-width:0}
+.home-cpc .identity-name-row .identity-edit{position:static;flex:0 0 26px;width:26px;height:26px;box-shadow:none}

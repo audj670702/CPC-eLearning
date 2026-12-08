@@ -1,5 +1,6 @@
-const CACHE_NAME = 'cpc-elearning-v0.5.43-home';
+const CACHE_NAME = 'cpc-elearning-v0.5.44-home';
 const APP_SHELL = [
+  './assets/cpc-tarjetas-autorizadas.webp',
   './',
   './index.html',
   './cpc-tv.js?v=0.5.37',
