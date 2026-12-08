@@ -325,13 +325,14 @@ async function fetchMiPersonal(getToken) {
 export function initMiPersonal({ loadContext, getToken }) {
   loadContext().then(ctx => {
     if (!ctx?.miPersonal) return;
-    const section = document.querySelector('.modules-section');
+    const section = document.querySelector('[data-role-nav]') || document.querySelector('.modules-section');
     if (!section || section.querySelector('[data-mi-personal]')) return;
     const card = document.createElement('button');
     card.type = 'button';
-    card.className = 'module-card accent-navy';
+    card.className = section.matches('[data-role-nav]') ? 'bottom-link role-personal' : 'module-card accent-navy';
     card.dataset.miPersonal = 'true';
     card.innerHTML = '<span class="module-icon">👥</span><span class="module-copy"><strong>MI PERSONAL</strong><small>Consulta de tu personal</small></span><span class="arrow">›</span>';
+    if(section.matches('[data-role-nav]')) card.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M2 20v-3a7 7 0 0 1 14 0v3M16 4a3 3 0 0 1 0 6M18 13a5 5 0 0 1 4 5v2"/></svg><span>Mi Personal</span>';
     section.prepend(card);
     card.addEventListener('click', async () => {
       const modal = miPersonalModal();

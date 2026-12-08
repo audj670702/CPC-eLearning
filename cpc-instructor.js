@@ -60,8 +60,8 @@ export async function initInstructor(member,callApi){
   try{
     const result=await request('LIST');if(g!==S.generation)return;S.context=result;if(!result.isInstructor)return;
     const copy=document.querySelector('.identity-copy');if(copy)copy.insertAdjacentHTML('beforeend','<span class="cpi-profile">INSTRUCTOR</span>');
-    const section=document.querySelector('.modules-section');
-    if(section){section.insertAdjacentHTML('beforeend','<button class="module-card accent-blue cpi-module" type="button"><span class="module-icon">☑</span><span class="module-copy"><strong>ASISTENCIAS Y EVIDENCIAS</strong><small>Mis clases asignadas</small></span><span class="arrow">›</span></button>');section.querySelector('.cpi-module').onclick=openInstructorList;}
+    const section=document.querySelector('[data-role-nav]') || document.querySelector('.modules-section');
+    if(section){section.insertAdjacentHTML('beforeend','<button class="module-card accent-blue cpi-module" type="button"><span class="module-icon">☑</span><span class="module-copy"><strong>ASISTENCIAS Y EVIDENCIAS</strong><small>Mis clases asignadas</small></span><span class="arrow">›</span></button>');const button=section.querySelector('.cpi-module');if(section.matches('[data-role-nav]')){button.className='bottom-link cpi-module';button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4H8zM8 6H4v15h16V6h-4M8 14l3 3 5-6"/></svg><span>Asistencias / Evidencias</span>';}button.onclick=openInstructorList;}
   }catch(error){if(g===S.generation)console.warn('CPC Instructor v1.1.0:',error.message);}
 }
 

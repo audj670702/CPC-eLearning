@@ -50,7 +50,8 @@ function ensureDiagnosticUi() {
     cca.id = 'cpcCca';
     cca.className = 'cpc-cca';
     cca.setAttribute('aria-label', 'Cadena de Código de Autenticación');
-    modules.insertAdjacentElement('afterend', cca);
+    const footer = document.querySelector('.app-footer');
+    if (footer) footer.prepend(cca); else modules.insertAdjacentElement('afterend', cca);
   }
 
   paint();
