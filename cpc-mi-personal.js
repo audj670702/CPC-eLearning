@@ -1,4 +1,4 @@
-// cpc-mi-personal.js · v0.3.1 · "Mi personal": consulta de solo lectura para el enlace de un cliente.
+// cpc-mi-personal.js · v0.3.2 · "Mi personal": consulta de solo lectura para el enlace de un cliente.
 // Aparece sólo si cpcPwaContext devuelve miPersonal = true.
 // Mismas tres vistas que el Panel CPC: Inscripciones, Asistencia y Evaluaciones,
 // con búsqueda, filtros, orden por columna y exportación a Excel y PDF.
@@ -11,11 +11,12 @@ const MP_AUTOTABLE_SRC = 'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dis
 const MP_TABS = {
   inscripciones: {
     label: 'Inscripciones',
-    cols: [['codigo', 'Código'], ['nombre', 'Nombre'], ['email', 'Email'], ['curso', 'Curso'], ['cursoCodigo', 'Código curso'], ['reportes', 'En reportes']]
+    cols: [['codigo', 'Código'], ['nombre', 'Nombre'], ['email', 'Email'], ['curso', 'Curso'], ['cursoCodigo', 'Código curso'], ['reportes', 'En reportes'], ['estatus', 'Estatus'], ['constancia', 'Constancia']],
+    estados: []
   },
   asistencia: {
     label: 'Asistencia',
-    cols: [['clase', 'Clase'], ['curso', 'Curso'], ['codigo', 'Código'], ['nombre', 'Nombre'], ['estatus', 'Asistencia'], ['justificada', 'Justificada']],
+    cols: [['fecha', 'Fecha de sesión'], ['clase', 'Clase'], ['curso', 'Curso'], ['codigo', 'Código'], ['nombre', 'Nombre'], ['estatus', 'Asistencia'], ['justificada', 'Justificada']],
     estados: [['', 'Todas'], ['Asistencia', 'Asistencia'], ['Inasistencia', 'Inasistencia'], ['Sin registrar', 'Sin registrar']]
   },
   evaluaciones: {
@@ -42,9 +43,16 @@ function mpEscape(value) {
 function mpFecha(value) {
   if (!value) return '—';
   const d = new Date(value);
-  return isNaN(d) ? '—' : d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return isNaN(d) ? '—' : d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Mexico_City' });
 }
 
+function mpConstanciaUrl(value) {
+  try { const u = new URL(String(value || '')); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; }
+}
+function mpCell(f,k) {
+  if (k === 'constancia' && f._constanciaUrl) return '<a href="' + mpEscape(f._constanciaUrl) + '" target="_blank" rel="noopener noreferrer" title="Consultar constancia">📄 ' + mpEscape(f.constancia) + '</a>';
+  return mpEscape(f[k]);
+}
 function mpLoadScript(src) {
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
@@ -113,7 +121,7 @@ function miPersonalModal() {
   modal.className = 'profile-backdrop';
   modal.hidden = true;
   modal.innerHTML = '<section class="profile-modal mp-modal" role="dialog" aria-modal="true" aria-labelledby="miPersonalTitle">'
-    + '<header class="mp-head"><strong id="miPersonalTitle">Mi personal <small>v0.3.1</small></strong><button type="button" class="mi-personal-close" aria-label="Cerrar">×</button></header>'
+    + '<header class="mp-head"><strong id="miPersonalTitle">Mi personal <small>v0.3.2</small></strong><button type="button" class="mi-personal-close" aria-label="Cerrar">×</button></header>'
     + '<div class="mp-cliente" id="miPersonalCliente"></div>'
     + '<nav class="mp-tabs" id="miPersonalTabs"></nav>'
     + '<div class="mp-toolbar">'
@@ -154,16 +162,18 @@ function mpFilas(tab, data) {
     for (const p of data.personal || []) {
       const lista = porUsuario.get(p.id) || [];
       if (!lista.length) {
-        filas.push({ codigo: p.codigo, nombre: p.nombre, email: p.email, curso: '—', cursoCodigo: '—', reportes: '—', _curso: '' });
+        filas.push({ codigo: p.codigo, nombre: p.nombre, email: p.email, curso: '—', cursoCodigo: '—', reportes: '—', estatus: 'Sin inscripción', constancia: '—', _estado: 'Sin inscripción', _curso: '' });
       }
       for (const i of lista) {
-        filas.push({ codigo: p.codigo, nombre: p.nombre, email: p.email, curso: cursoNombre.get(i.cursoId) || [i.cursoCodigo,i.curso].filter(Boolean).join(' · ') || '—', cursoCodigo: i.cursoCodigo || '—', reportes: i.considerarReportes ? 'Sí' : 'No', _curso: i.cursoId || '' });
+        filas.push({ codigo: p.codigo, nombre: p.nombre, email: p.email, curso: cursoNombre.get(i.cursoId) || [i.cursoCodigo,i.curso].filter(Boolean).join(' · ') || '—', cursoCodigo: i.cursoCodigo || '—', reportes: i.considerarReportes ? 'Sí' : 'No', estatus: i.estatus || 'Sin registrar', _estado: i.estatus || 'Sin registrar', constancia: mpConstanciaUrl(i.constanciaUrl) ? (i.constanciaNo || 'Disponible') : 'No disponible', _constanciaUrl: mpConstanciaUrl(i.constanciaUrl), _curso: i.cursoId || '' });
       }
     }
     return filas;
   }
   if (tab === 'asistencia') {
     return (data.asistencias || []).map(a => ({
+      fecha: mpFecha(a.fechaSesion),
+      _fechaOrden: a.fechaSesion || '',
       clase: a.clase || '—',
       curso: cursoNombre.get(a.cursoId) || a.curso || '—',
       codigo: a.codigo,
@@ -179,7 +189,7 @@ function mpFilas(tab, data) {
     nombre: e.nombre,
     curso: cursoNombre.get(e.cursoId) || e.curso || '—',
     tipo: e.tipo === 'FINAL' ? 'Final' : e.tipo === 'DIAGNOSTICA' ? 'Diagnóstica' : (e.tipo || '—'),
-    tema: e.temaId || '—',
+    tema: e.temaNombre || '—',
     calificacion: e.calificacion != null ? e.calificacion : '—',
     resultado: e.aprobado ? 'Aprobado' : 'No aprobado',
     intentos: e.intentos,
@@ -199,7 +209,7 @@ function mpFiltradas() {
   if (mpState.estado && tab.estados) filas = filas.filter(f => f._estado === mpState.estado);
   if (mpState.sort.key) {
     const k = mpState.sort.key, dir = mpState.sort.dir;
-    filas = [...filas].sort((a, b) => String(a[k] ?? '').localeCompare(String(b[k] ?? ''), 'es', { numeric: true }) * dir);
+    filas = [...filas].sort((a, b) => String(k==='fecha' && a._fechaOrden!==undefined ? a._fechaOrden : a[k] ?? '').localeCompare(String(k==='fecha' && b._fechaOrden!==undefined ? b._fechaOrden : b[k] ?? ''), 'es', { numeric: true }) * dir);
   }
   return filas.filter(f=>mpTable().mode==='all'||(mpTable().mode==='selected'?mpTable().selected.has(f._key):!mpTable().selected.has(f._key))).map((f,i)=>({...f,_line:i+1}));
 }
@@ -208,6 +218,7 @@ function mpRender() {
   const body = document.getElementById('miPersonalBody');
   const tabs = document.getElementById('miPersonalTabs');
   const tab = MP_TABS[mpState.tab];
+  if (mpState.tab === 'inscripciones') tab.estados = [['','Todos'], ...[...new Set(mpFilas('inscripciones',mpState.data).map(f=>f._estado))].sort((a,b)=>a.localeCompare(b,'es')).map(x=>[x,x])];
   tabs.innerHTML = Object.keys(MP_TABS).map(k => '<button type="button" class="mp-tab' + (k === mpState.tab ? ' active' : '') + '" data-tab="' + k + '">' + MP_TABS[k].label + '</button>').join('');
   tabs.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
     mpState.tab = b.dataset.tab; mpState.estado = ''; mpState.sort = { key: '', dir: 1 }; mpRender();
@@ -242,7 +253,7 @@ function mpRender() {
     return '<th data-sort="' + k + '">' + mpEscape(t) + marca + '</th>';
   };
   body.innerHTML = '<table class="mp-table"><thead><tr><th class="mp-check"><input type="checkbox" id="mpSelectAll" aria-label="Seleccionar todos los registros visibles"></th><th class="mp-line">N.º</th>' + cols.map(th).join('') + '</tr></thead><tbody>'
-    + filas.map(f => '<tr class="'+(table.selected.has(f._key)?'mp-selected':'')+'"><td class="mp-check"><input type="checkbox" data-row="'+f._key+'" aria-label="Seleccionar registro '+f._line+'" '+(table.selected.has(f._key)?'checked':'')+'></td><td class="mp-line">'+f._line+'</td>' + cols.map(([k]) => '<td>' + mpEscape(f[k]) + '</td>').join('') + '</tr>').join('')
+    + filas.map(f => '<tr class="'+(table.selected.has(f._key)?'mp-selected':'')+'"><td class="mp-check"><input type="checkbox" data-row="'+f._key+'" aria-label="Seleccionar registro '+f._line+'" '+(table.selected.has(f._key)?'checked':'')+'></td><td class="mp-line">'+f._line+'</td>' + cols.map(([k]) => '<td>' + mpCell(f,k) + '</td>').join('') + '</tr>').join('')
     + '</tbody></table>';
   const all=body.querySelector('#mpSelectAll'),selected=filas.filter(f=>table.selected.has(f._key)).length;all.checked=selected===filas.length;all.indeterminate=selected>0&&selected<filas.length;
   all.addEventListener('change',()=>{filas.forEach(f=>all.checked?table.selected.add(f._key):table.selected.delete(f._key));mpRender();});
